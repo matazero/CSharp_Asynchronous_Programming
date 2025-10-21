@@ -1,0 +1,76 @@
+Asked to Claude Sonnet 4.5
+
+Question : 
+---------
+How does asynchronous programming work in C#?
+Asynchronous programming in C# allows efficient handling of tasks without blocking execution. Using the async and await keywords, developers can manage tasks in a non-blocking manner. The Task and Task<T> classes handle asynchronous operations, distinguishing between CPU-bound tasks (requiring computation) and I/O-bound tasks (waiting for input or output operations). Understanding these is crucial for mastering C# interview questions, as it demonstrates expertise in optimizing code execution.
+Common pitfalls in asynchronous programming and how to avoid them:
+* Deadlocks: Occur when the main thread waits on a blocked async task. Avoid using .Result or .Wait(); prefer await to ensure non-blocking execution.
+* Unawaited Tasks: Forgetting to await an async method can cause unintended behavior. Use tools to detect unawaited calls.
+* Thread Pool Starvation: Overloading the thread pool leads to performance issues. Limit synchronous code inside async methods.
+* Improper use of ConfigureAwait(false): Reduces context switching but may cause unexpected UI behavior in member functions of UI apps. Use it only for static objects or non-UI work.
+When done right, asynchronous programming improves performance. Handling these pitfalls ensures optimized, reliable solutions for C# interview questions. Mastery of async programming and related topics like garbage collector behavior is vital for standing out in senior-level interviews.  What is your addition above this concept
+
+Answer:
+----------
+Great overview! Here are my key additions to deepen understanding of asynchronous programming in C#:
+Additional Critical Concepts
+1. Async State Machine Transformation
+The compiler transforms async methods into state machines. Understanding this helps debug complex scenarios:
+
+Each await becomes a state transition point
+Local variables are hoisted to fields in the generated state machine class
+This transformation has performance implications (allocations, indirection)
+
+2. ValueTask and ValueTask<T>
+For high-performance scenarios where async operations often complete synchronously:
+
+Reduces allocations compared to Task<T>
+Ideal for hot paths with cached results or pooled operations
+Must be awaited exactly once and never stored long-term
+Example: async ValueTask<int> GetCachedDataAsync()
+
+3. Cancellation Patterns
+Properly handling CancellationToken is essential:
+
+Always pass tokens through async call chains
+Check token.ThrowIfCancellationRequested() at appropriate points
+Use WithCancellation() extension for operations without native token support
+Avoid catching OperationCanceledException unnecessarily
+
+4. Context Capturing Nuances
+Beyond ConfigureAwait(false):
+
+ASP.NET Core has no SynchronizationContext by default (unlike ASP.NET Framework)
+ConfigureAwait(false) is often unnecessary in ASP.NET Core libraries
+For UI apps (WPF/WinForms), the default context capture is critical for thread safety
+
+5. Async Void - The Dangerous Pattern
+async void should only be used for event handlers:
+
+Exceptions can't be caught by the caller
+No way to await completion
+Can crash the application if unhandled
+Use async Task for all other scenarios
+
+6. Parallel vs. Sequential Execution
+Understanding when to use Task.WhenAll() vs sequential awaits:
+csharp// Parallel - faster for independent operations
+var results = await Task.WhenAll(task1, task2, task3);
+
+// Sequential - when order matters or operations depend on each other
+var result1 = await task1;
+var result2 = await task2(result1);
+7. AsyncLocal<T> for Context Flow
+For passing context through async chains without explicit parameters:
+
+Values flow with execution context across async boundaries
+Useful for correlation IDs, user context, etc.
+
+8. Common Performance Patterns
+
+Use Task.Yield() to force asynchronous continuation
+Leverage Task.CompletedTask instead of Task.FromResult() for void operations
+Pre-allocate tasks for known results to avoid allocations
+
+These additions complement the fundamentals and demonstrate senior-level understanding of async patterns, performance optimization, and real-world problem-solving in C#.
